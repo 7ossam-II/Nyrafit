@@ -1,5 +1,8 @@
 {%- liquid
   assign source = section.settings.collection
+  if source == blank or source.products_count == 0
+    assign source = collections.all
+  endif
   assign limit = section.settings.products_to_show
 
   assign has_products = false
@@ -58,7 +61,8 @@
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collection"
+      "label": "Collection",
+      "info": "Left empty, it shows all your products, like the catalogue."
     },
     {
       "type": "range",

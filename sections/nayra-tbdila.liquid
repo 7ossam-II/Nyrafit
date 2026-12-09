@@ -1,5 +1,8 @@
 {%- liquid
   assign source = section.settings.collection
+  if source == blank or source.products_count == 0
+    assign source = collections.all
+  endif
   assign limit = section.settings.products_to_show
   assign size_name = section.settings.size_option | downcase | strip
 
@@ -77,7 +80,7 @@
       "type": "collection",
       "id": "collection",
       "label": "Collection",
-      "info": "The outfits shown one by one. Use the collection of your latest drop."
+      "info": "The outfits shown one by one. Use the collection of your latest drop. Left empty, it shows all your products."
     },
     {
       "type": "range",
