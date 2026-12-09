@@ -195,7 +195,7 @@ Three blacks, one pearl, one silver, and two pinks with separate jobs.
 Prices and numbers use tabular lining figures.
 
 ### Named Rules
-**The Hero Italic Rule.** Blush italic appears only in the hero headline, on the Darija word, where the twinkling sparkle sits. Other headlines stay upright pearl, even though their fields accept italics.
+**The Hero Italic Rule.** Blush italic appears only in the hero headline, on the highlighted word, where the twinkling sparkle sits. Other headlines stay upright pearl, even though their fields accept italics.
 
 **The Bodoni For Voice Rule.** Bodoni is for headlines, tile names, step numbers and the order total. Buttons, labels, prices and body text are always Jost.
 
@@ -288,7 +288,7 @@ Soft, tall pills with tracked capitals.
 ### Don't:
 - **Don't** add box shadows, hard offset shadows, glass or blur. Lift with Raised Onyx and a hairline.
 - **Don't** use Rose for anything but sale prices, the sale badge and unavailable sizes.
-- **Don't** use blush italic outside the hero headline's Darija word.
+- **Don't** use blush italic outside the hero headline's highlighted word.
 - **Don't** add a second marquee. The ticker is the only one.
 - **Don't** round photo frames into soft cards, or square off buttons.
 - **Don't** put small tracked labels above headlines as kickers or eyebrows.

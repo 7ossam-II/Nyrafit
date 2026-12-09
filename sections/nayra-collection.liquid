@@ -1,0 +1,137 @@
+{%- liquid
+  assign title = collection.title
+  if collection.handle == 'all' and section.settings.all_title != blank
+    assign title = section.settings.all_title
+  endif
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
+
+<div class="nayra nayra-shop">
+  <div class="nayra-wrap">
+    <header class="nayra-shop__head">
+      <h1 class="nayra-display nayra-shop__title">{{ title }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="nayra-lede nayra-shop__intro">{{ collection.description }}</div>
+      {%- elsif section.settings.intro != blank -%}
+        <p class="nayra-lede nayra-shop__intro">{{ section.settings.intro }}</p>
+      {%- endif -%}
+      {%- if section.settings.trust_line != blank -%}
+        <p class="nayra-shop__trust">{% render 'nayra-icon', icon: 'sparkle' %}{{ section.settings.trust_line }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- paginate collection.products by section.settings.per_page -%}
+      <div class="nayra-shop__bar">
+        <p class="nayra-shop__count">{{ 'content.nayra.piece_count' | t: count: collection.products_count }}</p>
+        {%- if section.settings.show_sort and collection.products_count > 1 -%}
+          <form class="nayra-shop__sort" method="get" data-nayra-sort>
+            <label class="nayra-shop__sort-label" for="NayraSort-{{ section.id }}">{{ 'content.nayra.sort' | t }}</label>
+            <select id="NayraSort-{{ section.id }}" name="sort_by">
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
+              {%- endfor -%}
+            </select>
+            <noscript><button type="submit">{{ 'content.nayra.sort' | t }}</button></noscript>
+          </form>
+        {%- endif -%}
+      </div>
+
+      {%- if collection.products_count > 0 -%}
+        <ul class="nayra-grid nayra-grid--grid nayra-shop__grid" role="list">
+          {%- for product in collection.products -%}
+            <li class="nayra-shop__item" data-nayra-reveal style="--reveal-delay: {{ forloop.index0 | modulo: 4 | times: 90 }}ms;">
+              {%- liquid
+                assign eager = false
+                if paginate.current_page == 1 and forloop.index <= 2
+                  assign eager = true
+                endif
+              -%}
+              {% render 'nayra-card', product: product, index: forloop.index, eager: eager %}
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="nayra-shop__pages" aria-label="{{ 'content.nayra.pages' | t }}">
+            {%- if paginate.previous -%}
+              <a class="nayra-ring nayra-shop__page-btn" href="{{ paginate.previous.url }}" aria-label="{{ 'content.nayra.previous_page' | t }}">{% render 'nayra-icon', icon: 'prev' %}</a>
+            {%- endif -%}
+            <p class="nayra-shop__page-now">{{ 'content.nayra.page_of' | t: current: paginate.current_page, total: paginate.pages }}</p>
+            {%- if paginate.next -%}
+              <a class="nayra-ring nayra-shop__page-btn" href="{{ paginate.next.url }}" aria-label="{{ 'content.nayra.next_page' | t }}">{% render 'nayra-icon', icon: 'next' %}</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <div class="nayra-shop__empty">
+          <p class="nayra-lede">{{ 'content.nayra.empty_collection' | t }}</p>
+          {%- if request.design_mode -%}
+            <ul class="nayra-grid nayra-grid--grid nayra-shop__grid" role="list">
+              {%- for i in (1..4) -%}
+                <li class="nayra-shop__item">{% render 'nayra-card', index: i %}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+          <a class="nayra-link" href="{{ routes.root_url }}">{{ 'content.nayra.back_home' | t }}{% render 'nayra-icon', icon: 'arrow' %}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Nayra collection",
+  "tag": "section",
+  "class": "nayra-section",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "all_title",
+      "label": "Title of the page with all products",
+      "default": "Notre collection",
+      "info": "Other collections use their own name."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "intro",
+      "label": "Text",
+      "default": "Ensembles, leggings et pièces modestes, pensés pour bouger à l'aise.",
+      "info": "Shown when the collection has no description in the admin."
+    },
+    {
+      "type": "text",
+      "id": "trust_line",
+      "label": "Small line under the text",
+      "default": "Paiement à la livraison · Confirmation sur WhatsApp"
+    },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sort",
+      "label": "Show sorting",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "Cards show the product's second photo when the mouse is over them. Tag a product \"nouveau\" to show a \"Nouveau\" badge."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Nayra collection"
+    }
+  ]
+}
+{% endschema %}

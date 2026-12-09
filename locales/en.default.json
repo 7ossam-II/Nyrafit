@@ -164,6 +164,15 @@
   },
   "content": {
     "nayra": {
+      "view_product": "View product",
+      "sort": "Sort",
+      "pages": "Pages",
+      "previous_page": "Previous page",
+      "next_page": "Next page",
+      "page_of": "Page {{ current }} of {{ total }}",
+      "empty_collection": "The pieces in this collection are coming soon.",
+      "back_home": "Back to home",
+      "piece_count": { "one": "{{ count }} piece", "other": "{{ count }} pieces" },
       "ticket": "Your order",
       "item": "Item",
       "size": "Size",

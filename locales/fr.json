@@ -124,6 +124,15 @@
   },
   "content": {
     "nayra": {
+      "view_product": "Voir le produit",
+      "sort": "Trier",
+      "pages": "Pages",
+      "previous_page": "Page précédente",
+      "next_page": "Page suivante",
+      "page_of": "Page {{ current }} sur {{ total }}",
+      "empty_collection": "Les pièces de cette collection arrivent bientôt.",
+      "back_home": "Retour à l'accueil",
+      "piece_count": { "one": "{{ count }} pièce", "other": "{{ count }} pièces" },
       "ticket": "Ta commande",
       "item": "Pièce",
       "size": "Taille",
@@ -146,8 +155,8 @@
       "from_price": "Dès {{ price }}",
       "quick_add": "Ajouter {{ title }} au panier",
       "choose_options": "Choisir la taille de {{ title }}",
-      "whatsapp_order": "Salam ! Je veux commander : [product], taille [size] ([price]).",
-      "whatsapp_order_simple": "Salam ! Je veux commander : [product] ([price]).",
+      "whatsapp_order": "Bonjour ! Je veux commander : [product], taille [size] ([price]).",
+      "whatsapp_order_simple": "Bonjour ! Je veux commander : [product] ([price]).",
       "pause_ticker": "Mettre le texte défilant en pause",
       "pause_video": "Mettre la vidéo en pause",
       "add_photo": "Ajoute une photo"

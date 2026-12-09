@@ -12,12 +12,12 @@
     "nayra_hero": {
       "type": "nayra-hero",
       "settings": {
-        "heading": "L'outfit li <em>tstahli</em>.",
+        "heading": "La tenue que tu <em>mérites</em>.",
         "text": "Ensembles, leggings et pièces modestes pour t'entraîner avec style. Paiement à la livraison.",
         "button_label": "Voir la collection",
         "button_link": "shopify://collections/all",
         "whatsapp_label": "Commander sur WhatsApp",
-        "whatsapp_message": "Salam, je veux commander.",
+        "whatsapp_message": "Bonjour, je veux commander.",
         "image": "shopify://shop_images/b_can_u_change_the_log_1.webp",
         "image_mobile": "shopify://shop_images/b_ADD_THE_LOGO_IN_THE.webp",
         "media_position": "50%",
@@ -139,14 +139,14 @@
         "tile_5"
       ],
       "settings": {
-        "heading": "Khtari style dyalek",
+        "heading": "Choisis ton style",
         "text": ""
       }
     },
     "nayra_tbdila": {
       "type": "nayra-tbdila",
       "settings": {
-        "heading": "Hadi hiya l'outfit",
+        "heading": "Compose ta tenue",
         "text": "Glisse pour voir chaque tenue, choisis ta taille et commande.",
         "collection": "",
         "products_to_show": 6,
@@ -158,11 +158,11 @@
       "type": "nayra-banner",
       "settings": {
         "color": "raised",
-        "heading": "Mestoura w zwina.",
+        "heading": "Modeste et élégante.",
         "text": "La collection modeste arrive&nbsp;: burkinis et pièces couvrantes pour t'entraîner et nager à l'aise.",
         "button_label": "Me prévenir sur WhatsApp",
         "button_link": "",
-        "whatsapp_message": "Salam, préviens-moi pour la collection modeste.",
+        "whatsapp_message": "Bonjour, prévenez-moi pour la collection modeste.",
         "show_image": true,
         "badge": "Bientôt"
       }
@@ -171,8 +171,8 @@
       "type": "nayra-story",
       "settings": {
         "image_side": "left",
-        "heading": "Nayra, dyalek.",
-        "text": "<p>Nayra est une marque marocaine de vêtements de sport pour femmes. Des pièces NAYRA pour bouger à l'aise, une collection modeste pour celles qui se couvrent, et des prix pensés pour toutes les gymgirls.</p>",
+        "heading": "Nayra, pour toi.",
+        "text": "<p>Nayra est une marque marocaine de vêtements de sport pour femmes. Des pièces NAYRA pour bouger à l'aise, une collection modeste pour celles qui se couvrent, et des prix pensés pour toutes les sportives.</p>",
         "link_label": "Notre histoire",
         "link": ""
       }
@@ -183,7 +183,7 @@
         "step_1": {
           "type": "step",
           "settings": {
-            "title": "Tu choisis ta lebsa",
+            "title": "Tu choisis ta tenue",
             "text": "Ta tenue, ta couleur et ta taille, depuis ton téléphone."
           }
         },
@@ -208,7 +208,7 @@
         "step_3"
       ],
       "settings": {
-        "heading": "Kifach tcommandi",
+        "heading": "Comment commander",
         "text": ""
       }
     },
@@ -261,7 +261,7 @@
         "photo_6"
       ],
       "settings": {
-        "heading": "Lebsi w tagui-na.",
+        "heading": "Montre-nous ton look.",
         "text": "Suis-nous sur Instagram pour les nouvelles drops.",
         "instagram_handle": "nayra.fitwear"
       }
@@ -269,12 +269,12 @@
     "nayra_close": {
       "type": "nayra-close",
       "settings": {
-        "heading": "Yallah, l'salle katsennak.",
+        "heading": "Ta prochaine séance commence ici.",
         "text": "Choisis ta tenue, on confirme sur WhatsApp, tu paies à la livraison.",
         "button_label": "Voir la collection",
         "button_link": "shopify://collections/all",
         "whatsapp_label": "Une question ? WhatsApp",
-        "whatsapp_message": "Salam, j'ai une question."
+        "whatsapp_message": "Bonjour, j'ai une question."
       }
     }
   },

@@ -16,7 +16,7 @@ Nayra's Shopify store turns Instagram attention into cash-on-delivery orders wit
 
 ## Positioning
 
-A Moroccan gym brand with its own voice: playful, relatable "gym girl" humor in Darija, pieces branded NAYRA, and prices most Moroccan gym-goers can afford. It sits apart from imported international brands (price, local delivery, cash on delivery) and from anonymous local resellers (a real brand personality and its own branded pieces). The dedicated modest collection serves hijabi women most gym brands ignore.
+A Moroccan gym brand with its own voice: playful, relatable "gym girl" voice, pieces branded NAYRA, and prices most Moroccan gym-goers can afford. It sits apart from imported international brands (price, local delivery, cash on delivery) and from anonymous local resellers (a real brand personality and its own branded pieces). The dedicated modest collection serves hijabi women most gym brands ignore.
 
 ## Operating Context
 
@@ -30,7 +30,7 @@ A Moroccan gym brand with its own voice: playful, relatable "gym girl" humor in 
 ## Capabilities and Constraints
 
 - Shopify theme built on Horizon 4.3.0 (Liquid, theme blocks, theme editor settings). Buildless; synced from GitHub `main`.
-- Store language: French for navigation, product pages and checkout. Darija in Latin letters for headlines and personality only.
+- Store language: French everywhere, headlines included. The owner asked for no Darija on the site (December 2026).
 - Pricing is affordable (for example, leggings under 200 DH), so promotions, bundles and complete sets matter.
 - Collections: gym sets, leggings, sports bras and tops, bodysuits, a modest collection (burkinis and covered pieces), and later gym accessories.
 - Undecided: exact prices, size range, delivery fees and times, free-delivery threshold, return and exchange policy.
@@ -38,7 +38,7 @@ A Moroccan gym brand with its own voice: playful, relatable "gym girl" humor in 
 ## Brand Commitments
 
 - Name: Nayra (Instagram @nayra.fitwear). "NAYRA" is printed on leggings waistbands; the logo is an "N" monogram.
-- Voice: playful, girly, humorous and relatable, mixing Darija in Latin letters with French and some English, as in the owner's captions ("Hadi hiya outfit li tstahla kola gymgirl", "Dress like a barby in the gym").
+- Voice: playful, girly, humorous and relatable, in French on the site. The owner's Instagram captions mix in Darija; the store does not.
 
 ## Evidence on Hand
 

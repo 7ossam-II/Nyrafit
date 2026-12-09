@@ -714,4 +714,51 @@
 
     customElements.define('nayra-tbdila', NayraTbdila);
   }
+
+  /* Collection page: cards rise into view, the sort menu applies itself, and a card's photo grows into the product page */
+
+  const revealObserver =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-in');
+              revealObserver.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px' }
+        )
+      : null;
+
+  const watchReveals = (root) => {
+    root.querySelectorAll('[data-nayra-reveal]:not(.is-in)').forEach((element) => {
+      if (revealObserver) revealObserver.observe(element);
+      else element.classList.add('is-in');
+    });
+  };
+
+  const ready = (callback) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', callback) : callback());
+  ready(() => watchReveals(document));
+  document.addEventListener('shopify:section:load', (event) => watchReveals(event.target));
+
+  document.addEventListener('change', (event) => {
+    const select = event.target.closest('[data-nayra-sort] select');
+    if (select) select.form.requestSubmit ? select.form.requestSubmit() : select.form.submit();
+  });
+
+  // Uses Horizon's product transition (Theme settings > Animations): the tapped card's photo becomes the product page photo.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('.nayra-card__link');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (document.getElementById('MainContent')?.dataset.productTransition !== 'true') return;
+    const media = link.querySelector('[data-card-media]');
+    if (!media) return;
+    document.querySelectorAll('[data-view-transition-triggered]').forEach((element) => {
+      element.removeAttribute('data-view-transition-triggered');
+      element.removeAttribute('data-view-transition-type');
+    });
+    media.setAttribute('data-view-transition-type', 'product-image-transition');
+    media.setAttribute('data-view-transition-triggered', 'true');
+  });
 })();
