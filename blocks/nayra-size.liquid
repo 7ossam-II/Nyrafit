@@ -49,7 +49,6 @@
               value="{{ size_value | escape }}"
               form="{{ form_id }}"
             >
-            <span class="variant-option__button-label__pill"></span>
             <span class="variant-option__button-label__text">{{ size_value | escape }}</span>
           </label>
         {%- endif -%}
@@ -69,6 +68,13 @@
 
   .nayra-sizepick .variant-option {
     margin: 0;
+  }
+
+  /* No sliding highlight here (nothing is picked at first): only the chosen size is filled. */
+  .nayra-sizepick .variant-option__button-label:has(:checked) {
+    background-color: var(--color-selected-variant-background);
+    border-color: var(--color-selected-variant-border);
+    color: var(--color-selected-variant-text);
   }
 
   .nayra-sizepick__error {
