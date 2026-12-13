@@ -3,6 +3,7 @@
 
   @param {product} [product] - The product to show; leave empty to show a placeholder
   @param {string} [size_name] - Lowercase name of the option shown as size buttons
+  @param {string} [fallback_sizes] - Comma-separated sizes offered when the product has no size option
   @param {boolean} [first] - Whether this outfit starts selected
   @param {number} index - Position in the rail, used to vary the placeholder image
 
@@ -59,8 +60,19 @@
             {%- for value in product.options_with_values[size_index].values -%}
               {{ value.name | json }}{% unless forloop.last %},{% endunless %}
             {%- endfor -%}
+          {%- else -%}
+            {%- assign extra_sizes = fallback_sizes | split: ',' -%}
+            {%- assign first_extra = true -%}
+            {%- for extra_size in extra_sizes -%}
+              {%- assign extra_value = extra_size | strip -%}
+              {%- if extra_value != blank -%}
+                {%- unless first_extra -%},{%- endunless -%}{{ extra_value | json }}
+                {%- assign first_extra = false -%}
+              {%- endif -%}
+            {%- endfor -%}
           {%- endif -%}
-        ]
+        ],
+        "fallback": {% if has_sizes %}false{% else %}true{% endif %}
       }
     {%- else -%}
       {"placeholder": true}

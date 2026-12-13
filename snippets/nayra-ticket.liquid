@@ -3,6 +3,7 @@
 
   @param {product} [product] - The first outfit's product; leave empty to show a placeholder ticket
   @param {string} [size_name] - Lowercase name of the option shown as size buttons
+  @param {string} [fallback_sizes] - Comma-separated sizes offered when the product has no size option
   @param {number} total - Number of outfits in the rail
   @param {string} [whatsapp_base] - WhatsApp link without a message, or empty when no number is set
 
@@ -22,6 +23,7 @@
         assign has_sizes = true
       endif
     endfor
+    assign extra_sizes = fallback_sizes | split: ','
     assign variant = product.selected_or_first_available_variant
     assign price = variant.price | money | strip_html
     if has_sizes
@@ -57,13 +59,22 @@
       {%- if product != blank -%}{{ product.title }}{%- else -%}{{ 'content.nayra.placeholder_product' | t }}{%- endif -%}
     </strong>
   </p>
-  <div class="nayra-ticket__row nayra-ticket__row--sizes" data-ticket-sizes-row{% if product != blank and has_sizes == false %} hidden{% endif %}>
+  <div class="nayra-ticket__row nayra-ticket__row--sizes" data-ticket-sizes-row{% if product != blank and has_sizes == false and extra_sizes.size == 0 %} hidden{% endif %}>
     <span>{{ 'content.nayra.size' | t }}</span>
     <div class="nayra-sizes" role="radiogroup" aria-label="{{ 'content.nayra.size' | t }}" data-ticket-sizes>
       {%- if product != blank -%}
         {%- if has_sizes -%}
           {%- for value in product.options_with_values[size_index].values -%}
             <button class="nayra-size" type="button" role="radio" aria-checked="{% if value.selected %}true{% else %}false{% endif %}" tabindex="{% if value.selected %}0{% else %}-1{% endif %}" data-size="{{ value.name | escape }}"{% unless value.available %} data-unavailable{% endunless %}>{{ value.name }}</button>
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign first_extra = true -%}
+          {%- for extra_size in extra_sizes -%}
+            {%- assign extra_value = extra_size | strip -%}
+            {%- if extra_value != blank -%}
+              <button class="nayra-size" type="button" role="radio" aria-checked="false" tabindex="{% if first_extra %}0{% else %}-1{% endif %}" data-size="{{ extra_value | escape }}">{{ extra_value | escape }}</button>
+              {%- assign first_extra = false -%}
+            {%- endif -%}
           {%- endfor -%}
         {%- endif -%}
       {%- else -%}
@@ -88,6 +99,7 @@
     <form class="nayra-ticket__form" method="post" action="{{ routes.cart_add_url }}" data-ticket-form>
       <input type="hidden" name="id" value="{{ variant.id }}" data-ticket-variant>
       <input type="hidden" name="quantity" value="1">
+      <input type="hidden" name="properties[{{ 'content.nayra.size' | t | escape }}]" value="" data-ticket-size-prop disabled>
       <button class="nayra-btn nayra-btn--blush" type="submit" data-ticket-add{% unless variant.available %} disabled{% endunless %}>
         {%- if variant.available -%}{{ 'content.nayra.add_to_cart' | t }}{%- else -%}{{ 'content.nayra.sold_out' | t }}{%- endif -%}
       </button>
@@ -101,5 +113,6 @@
       {{ 'content.nayra.order_whatsapp' | t }}
     </a>
   {%- endif -%}
+  <p class="nayra-ticket__note nayra-ticket__need-size" role="alert" data-ticket-need-size hidden>{{ 'content.nayra.choose_size' | t }}</p>
   <p class="nayra-ticket__note">{{ 'content.nayra.swipe_hint' | t }}</p>
 </div>

@@ -240,12 +240,20 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "nayra_size": {
+              "type": "nayra-size",
+              "settings": {
+                "label": "Taille",
+                "sizes": "S, M, L, XL"
+              }
             }
           },
           "block_order": [
             "group_icgrde",
             "divider_VJhene",
             "variant_picker_R3rGDr",
+            "nayra_size",
             "buy_buttons_eYQEYi",
             "text_aEtTtq"
           ]

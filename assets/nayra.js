@@ -449,6 +449,7 @@
         this.next?.addEventListener('click', () => this.step(1), { signal });
         this.sizes?.addEventListener('click', (event) => this.onSizeClick(event), { signal });
         this.sizes?.addEventListener('keydown', (event) => this.onSizeKey(event), { signal });
+        this.ticket.querySelector('[data-ticket-form]')?.addEventListener('submit', (event) => this.onTicketSubmit(event), { signal });
         reduceMotion.addEventListener('change', () => this.updateDepthMode(), { signal });
         window.addEventListener('resize', () => this.depth(), { passive: true, signal });
 
@@ -621,7 +622,8 @@
         const sizesRow = ticket.querySelector('[data-ticket-sizes-row]');
         if (sizesRow) sizesRow.hidden = sizes.length === 0;
         if (sizes.length > 0) {
-          if (!sizes.includes(this.size)) this.size = this.selectedVariant(outfit).options[outfit.sizeIndex];
+          // Products without a size option start with no size, so the customer picks one on purpose.
+          if (!sizes.includes(this.size)) this.size = outfit.fallback ? null : this.selectedVariant(outfit).options[outfit.sizeIndex];
           this.renderSizes(outfit, sizes);
         }
         this.applyVariant(outfit);
@@ -657,6 +659,15 @@
         if (!outfit.placeholder && Array.isArray(outfit.variants) && outfit.variants.length > 0) this.applyVariant(outfit);
       }
 
+      onTicketSubmit(event) {
+        const outfit = this.outfits[this.active] || {};
+        if (!outfit.fallback || this.size) return;
+        event.preventDefault();
+        const needSize = this.ticket.querySelector('[data-ticket-need-size]');
+        if (needSize) needSize.hidden = false;
+        this.sizes?.querySelector('[data-size]')?.focus();
+      }
+
       selectedVariant(outfit) {
         return outfit.variants.find((variant) => variant.id === outfit.selected) || outfit.variants[0];
       }
@@ -673,11 +684,12 @@
       }
 
       sizeAvailable(outfit, value) {
+        if (outfit.fallback) return this.selectedVariant(outfit).available;
         return this.variantsWithSize(outfit, value).some((variant) => variant.available);
       }
 
       variantFor(outfit) {
-        if (!(outfit.sizes || []).length || this.size == null) return this.selectedVariant(outfit);
+        if (outfit.fallback || !(outfit.sizes || []).length || this.size == null) return this.selectedVariant(outfit);
         const matches = this.variantsWithSize(outfit, this.size);
         return matches.find((variant) => variant.available) || matches[0] || this.selectedVariant(outfit);
       }
@@ -692,6 +704,14 @@
         const input = ticket.querySelector('[data-ticket-variant]');
         if (input) input.value = variant.id;
 
+        const sizeProp = ticket.querySelector('[data-ticket-size-prop]');
+        if (sizeProp) {
+          sizeProp.value = outfit.fallback && this.size ? this.size : '';
+          sizeProp.disabled = !sizeProp.value;
+        }
+        const needSize = ticket.querySelector('[data-ticket-need-size]');
+        if (needSize && (this.size || !outfit.fallback)) needSize.hidden = true;
+
         const add = ticket.querySelector('[data-ticket-add]');
         if (add) {
           add.disabled = !variant.available;
@@ -701,7 +721,7 @@
         const whatsapp = ticket.querySelector('[data-ticket-whatsapp]');
         const base = ticket.dataset.whatsappBase;
         if (whatsapp && base) {
-          const hasSizes = (outfit.sizes || []).length > 0;
+          const hasSizes = (outfit.sizes || []).length > 0 && Boolean(this.size);
           const template = (hasSizes ? ticket.dataset.whatsappMessage : ticket.dataset.whatsappMessageSimple) || '';
           const message = template
             .replace('[product]', () => outfit.title)
@@ -745,6 +765,41 @@
   document.addEventListener('change', (event) => {
     const select = event.target.closest('[data-nayra-sort] select');
     if (select) select.form.requestSubmit ? select.form.requestSubmit() : select.form.submit();
+  });
+
+  // Size choice block: no size picked, no add to cart. Runs on window in the capture phase so it fires before Horizon's submit handler.
+  // getAttribute, not form.id: Shopify's product form has an input named "id" that shadows form.id.
+  const sizePickersFor = (form) => {
+    const id = form.getAttribute('id');
+    return id ? document.querySelectorAll(`[data-nayra-size][data-form="${CSS.escape(id)}"]`) : [];
+  };
+
+  window.addEventListener(
+    'submit',
+    (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      for (const picker of sizePickersFor(form)) {
+        if (picker.querySelector('input:checked')) continue;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        picker.classList.add('is-missing');
+        const error = picker.querySelector('[data-nayra-size-error]');
+        if (error) error.hidden = false;
+        picker.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        picker.querySelector('input')?.focus({ preventScroll: true });
+        return;
+      }
+    },
+    true
+  );
+
+  document.addEventListener('change', (event) => {
+    const picker = event.target.closest('[data-nayra-size]');
+    if (!picker) return;
+    picker.classList.remove('is-missing');
+    const error = picker.querySelector('[data-nayra-size-error]');
+    if (error) error.hidden = true;
   });
 
   // Uses Horizon's product transition (Theme settings > Animations): the tapped card's photo becomes the product page photo.

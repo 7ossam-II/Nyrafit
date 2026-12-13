@@ -164,6 +164,7 @@
   },
   "content": {
     "nayra": {
+      "choose_size": "Choose your size to order.",
       "view_product": "View product",
       "sort": "Sort",
       "pages": "Pages",

@@ -104,13 +104,8 @@
           </p>
         {%- endif -%}
       </div>
-      {%- if product.variants.size == 1 and product.available -%}
-        <form class="nayra-card__quick" method="post" action="{{ routes.cart_add_url }}">
-          <input type="hidden" name="id" value="{{ product.variants.first.id }}">
-          <input type="hidden" name="quantity" value="1">
-          <button class="nayra-ring nayra-card__plus" type="submit" aria-label="{{ 'content.nayra.quick_add' | t: title: product.title | escape }}">{% render 'nayra-icon', icon: 'plus' %}</button>
-        </form>
-      {%- elsif product.available -%}
+      {%- comment -%} Every set needs a size, so the + opens the product page instead of adding straight to the cart. {%- endcomment -%}
+      {%- if product.available -%}
         <a class="nayra-ring nayra-card__plus" href="{{ product.url }}" aria-label="{{ 'content.nayra.choose_options' | t: title: product.title | escape }}">{% render 'nayra-icon', icon: 'plus' %}</a>
       {%- endif -%}
     </div>

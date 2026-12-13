@@ -5,6 +5,7 @@
   endif
   assign limit = section.settings.products_to_show
   assign size_name = section.settings.size_option | downcase | strip
+  assign fallback_sizes = section.settings.fallback_sizes
 
   assign has_products = false
   if source != blank and source.products_count > 0
@@ -40,7 +41,7 @@
     <div class="nayra-rail" data-rail>
       {%- if has_products -%}
         {%- for product in source.products limit: limit -%}
-          {% render 'nayra-look', product: product, size_name: size_name, first: forloop.first, index: forloop.index %}
+          {% render 'nayra-look', product: product, size_name: size_name, fallback_sizes: fallback_sizes, first: forloop.first, index: forloop.index %}
         {%- endfor -%}
       {%- else -%}
         {%- for i in (1..4) -%}
@@ -54,7 +55,7 @@
       <button class="nayra-ring nayra-steer__btn" type="button" data-next aria-label="{{ 'content.nayra.next' | t }}">{% render 'nayra-icon', icon: 'next' %}</button>
     </div>
 
-    {% render 'nayra-ticket', product: first_product, size_name: size_name, total: total, whatsapp_base: whatsapp_base %}
+    {% render 'nayra-ticket', product: first_product, size_name: size_name, fallback_sizes: fallback_sizes, total: total, whatsapp_base: whatsapp_base %}
   </div>
 </nayra-tbdila>
 
@@ -97,6 +98,13 @@
       "label": "Size option name",
       "default": "Taille",
       "info": "The product option shown as size buttons in the ticket."
+    },
+    {
+      "type": "text",
+      "id": "fallback_sizes",
+      "label": "Sizes for products without a size option",
+      "default": "S, M, L, XL",
+      "info": "Separate sizes with commas. The customer must pick one, and it appears on the order."
     },
     {
       "type": "checkbox",

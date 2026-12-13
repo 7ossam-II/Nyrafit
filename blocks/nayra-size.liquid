@@ -1,0 +1,115 @@
+{%- doc -%}
+  Size buttons for products that have no size variant in Shopify.
+  The chosen size travels with the order as a line item property (for example "Taille: M"),
+  and the add-to-cart button refuses to add the product until a size is picked.
+  When the product already has a size option (Taille / Size), Horizon's own variant picker
+  shows the sizes, so this block renders nothing.
+{%- enddoc -%}
+
+{%- liquid
+  assign product = closest.product
+  assign label = block.settings.label | strip | default: 'Taille'
+  assign form_id = 'BuyButtons-ProductForm-' | append: section.id
+
+  assign has_size_option = false
+  for option in product.options_with_values
+    assign option_name = option.name | downcase | strip
+    if option_name == 'taille' or option_name == 'tailles' or option_name == 'size' or option_name == 'sizes' or option_name == 'pointure'
+      assign has_size_option = true
+    endif
+  endfor
+
+  assign sizes = block.settings.sizes | split: ','
+  assign longest = 1
+  for size in sizes
+    assign size_length = size | strip | size
+    if size_length > longest
+      assign longest = size_length
+    endif
+  endfor
+-%}
+
+{%- if product != blank and has_size_option == false and product.gift_card? == false and sizes.size > 0 -%}
+  <div
+    class="nayra-sizepick"
+    data-nayra-size
+    data-form="{{ form_id }}"
+    style="--variant-ch: {{ longest | times: 0.65 }}em;"
+    {{ block.shopify_attributes }}
+  >
+    <fieldset class="variant-option variant-option--buttons variant-option--{{ settings.variant_button_width }}">
+      <legend>{{ label | escape }}</legend>
+      {%- for size in sizes -%}
+        {%- assign size_value = size | strip -%}
+        {%- if size_value != blank -%}
+          <label class="variant-option__button-label">
+            <input
+              type="radio"
+              name="properties[{{ label | escape }}]"
+              value="{{ size_value | escape }}"
+              form="{{ form_id }}"
+            >
+            <span class="variant-option__button-label__pill"></span>
+            <span class="variant-option__button-label__text">{{ size_value | escape }}</span>
+          </label>
+        {%- endif -%}
+      {%- endfor -%}
+    </fieldset>
+    <p class="nayra-sizepick__error" role="alert" data-nayra-size-error hidden>
+      {{- 'content.nayra.choose_size' | t -}}
+    </p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .nayra-sizepick {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .nayra-sizepick .variant-option {
+    margin: 0;
+  }
+
+  .nayra-sizepick__error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #b4235a;
+  }
+
+  .nayra-sizepick.is-missing .variant-option__button-label {
+    outline: 1px solid #b4235a;
+    outline-offset: -1px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Size choice",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shown only on products that have no size option in Shopify. The customer must pick a size before ordering, and the size appears on the order."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Taille"
+    },
+    {
+      "type": "text",
+      "id": "sizes",
+      "label": "Sizes",
+      "info": "Separate sizes with commas.",
+      "default": "S, M, L, XL"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size choice"
+    }
+  ]
+}
+{% endschema %}
