@@ -90,25 +90,14 @@
         "collection": "",
         "products_to_show": 6,
         "size_option": "Taille",
+        "fallback_sizes": "S, M, L, XL",
         "show_whatsapp": true
-      }
-    },
-    "nayra_banner": {
-      "type": "nayra-banner",
-      "settings": {
-        "color": "raised",
-        "heading": "Modeste et élégante.",
-        "text": "La collection modeste arrive&nbsp;: burkinis et pièces couvrantes pour t'entraîner et nager à l'aise.",
-        "button_label": "Me prévenir sur WhatsApp",
-        "button_link": "",
-        "whatsapp_message": "Bonjour, prévenez-moi pour la collection modeste.",
-        "show_image": true,
-        "badge": "Bientôt"
       }
     },
     "nayra_story": {
       "type": "nayra-story",
       "settings": {
+        "image": "shopify://shop_images/Weixin_Image_20261214065709_171_2.jpg",
         "image_side": "left",
         "heading": "Nayra, pour toi.",
         "text": "<p>Nayra est une marque marocaine de vêtements de sport pour femmes. Des pièces NAYRA pour bouger à l'aise, une collection modeste pour celles qui se couvrent, et des prix pensés pour toutes les sportives.</p>",
@@ -151,60 +140,6 @@
         "text": ""
       }
     },
-    "nayra_gallery": {
-      "type": "nayra-gallery",
-      "blocks": {
-        "photo_1": {
-          "type": "image",
-          "settings": {
-            "link": ""
-          }
-        },
-        "photo_2": {
-          "type": "image",
-          "settings": {
-            "link": ""
-          }
-        },
-        "photo_3": {
-          "type": "image",
-          "settings": {
-            "link": ""
-          }
-        },
-        "photo_4": {
-          "type": "image",
-          "settings": {
-            "link": ""
-          }
-        },
-        "photo_5": {
-          "type": "image",
-          "settings": {
-            "link": ""
-          }
-        },
-        "photo_6": {
-          "type": "image",
-          "settings": {
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "photo_1",
-        "photo_2",
-        "photo_3",
-        "photo_4",
-        "photo_5",
-        "photo_6"
-      ],
-      "settings": {
-        "heading": "Montre-nous ton look.",
-        "text": "Suis-nous sur Instagram pour les nouvelles drops.",
-        "instagram_handle": "nayra.fitwear"
-      }
-    },
     "nayra_close": {
       "type": "nayra-close",
       "settings": {
@@ -222,10 +157,8 @@
     "nayra_trust",
     "nayra_favorites",
     "nayra_tbdila",
-    "nayra_banner",
     "nayra_story",
     "nayra_steps",
-    "nayra_gallery",
     "nayra_close"
   ]
 }
