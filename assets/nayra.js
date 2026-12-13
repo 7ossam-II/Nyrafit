@@ -841,16 +841,16 @@
     const format = dialog.dataset.moneyFormat;
     const zone = dialog.querySelector('[data-cod-zone]')?.selectedOptions[0]?.dataset.zone;
     const subtotal = order.priceCents * order.quantity;
-    const fee = zone === 'casablanca' ? Number(dialog.dataset.feeCasablanca) : zone === 'other' ? Number(dialog.dataset.feeOther) : null;
-    const toConfirm = dialog.dataset.toConfirm || '';
+    const fees = { casablanca: dialog.dataset.feeCasablanca, other: dialog.dataset.feeOther, far: dialog.dataset.feeFar };
+    const fee = zone && fees[zone] != null ? Number(fees[zone]) : null;
 
     const values = {
       title: order.title,
       size: order.size || '',
       quantity: String(order.quantity),
       price: formatMoney(subtotal, format),
-      delivery: zone === 'far' ? toConfirm : fee == null ? '' : formatMoney(fee, format),
-      total: fee == null ? `${formatMoney(subtotal, format)}${zone === 'far' ? ` + ${toConfirm}` : ''}` : formatMoney(subtotal + fee, format),
+      delivery: fee == null ? '' : formatMoney(fee, format),
+      total: formatMoney(subtotal + (fee || 0), format),
       url: order.url || '',
     };
     dialog.querySelectorAll('[data-cod-out]').forEach((element) => {

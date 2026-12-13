@@ -1733,10 +1733,16 @@
         "default": 35
       },
       {
+        "type": "number",
+        "id": "cod_fee_far",
+        "label": "Delivery fee to the South and the Oriental (DH)",
+        "default": 40
+      },
+      {
         "type": "textarea",
         "id": "cod_far_note",
-        "label": "Note for the South and the Oriental",
-        "info": "Shown in the order form. Leave empty to use the default text."
+        "label": "Extra delivery note",
+        "info": "Optional. Shown under the delivery fees in the order form."
       },
       {
         "type": "checkbox",

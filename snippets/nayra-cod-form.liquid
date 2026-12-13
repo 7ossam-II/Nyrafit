@@ -15,14 +15,14 @@
   assign fee_other = settings.cod_fee_other | default: 35
   assign fee_casablanca_cents = fee_casablanca | times: 100
   assign fee_other_cents = fee_other | times: 100
+  assign fee_far = settings.cod_fee_far | default: 40
+  assign fee_far_cents = fee_far | times: 100
 
   assign far_note = settings.cod_far_note
-  if far_note == blank
-    assign far_note = 'content.nayra.cod.fees_far' | t
-  endif
   assign fee_casablanca_label = fee_casablanca_cents | money_without_trailing_zeros | strip_html
   assign fee_other_label = fee_other_cents | money_without_trailing_zeros | strip_html
-  assign fees_text = 'content.nayra.cod.fees' | t | replace: '[casablanca]', fee_casablanca_label | replace: '[other]', fee_other_label
+  assign fee_far_label = fee_far_cents | money_without_trailing_zeros | strip_html
+  assign fees_text = 'content.nayra.cod.fees' | t | replace: '[casablanca]', fee_casablanca_label | replace: '[other]', fee_other_label | replace: '[far]', fee_far_label
 
   capture whatsapp_base
     render 'whatsapp-url'
@@ -37,7 +37,7 @@
   data-money-format="{{ shop.money_format | strip_html | escape }}"
   data-fee-casablanca="{{ fee_casablanca_cents }}"
   data-fee-other="{{ fee_other_cents }}"
-  data-to-confirm="{{ 'content.nayra.cod.to_confirm' | t | escape }}"
+  data-fee-far="{{ fee_far_cents }}"
   data-whatsapp-base="{{ whatsapp_base | strip }}"
   data-whatsapp-message="{{ 'content.nayra.cod.whatsapp_message' | t | escape }}"
 >
@@ -120,7 +120,7 @@
             <option value="" selected disabled>{{ 'content.nayra.cod.zone_placeholder' | t }}</option>
             <option value="{{ 'content.nayra.cod.zone_casablanca' | t | escape }}" data-zone="casablanca">{{ 'content.nayra.cod.zone_casablanca' | t }} · {{ fee_casablanca_label }}</option>
             <option value="{{ 'content.nayra.cod.zone_other' | t | escape }}" data-zone="other">{{ 'content.nayra.cod.zone_other' | t }} · {{ fee_other_label }}</option>
-            <option value="{{ 'content.nayra.cod.zone_far' | t | escape }}" data-zone="far">{{ 'content.nayra.cod.zone_far' | t }} · {{ 'content.nayra.cod.to_confirm' | t }}</option>
+            <option value="{{ 'content.nayra.cod.zone_far' | t | escape }}" data-zone="far">{{ 'content.nayra.cod.zone_far' | t }} · {{ fee_far_label }}</option>
           </select>
         </label>
         <label class="nayra-cod__field">
@@ -139,7 +139,7 @@
 
       <div class="nayra-cod__notes">
         <p>{{ fees_text }}</p>
-        <p>{{ far_note }}</p>
+        {%- if far_note != blank -%}<p>{{ far_note }}</p>{%- endif -%}
         <p class="nayra-cod__pay">{{ 'content.nayra.cod.payment' | t }}</p>
       </div>
 
