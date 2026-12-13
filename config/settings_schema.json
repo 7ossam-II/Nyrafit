@@ -1720,6 +1720,25 @@
         "content": "Cash on delivery"
       },
       {
+        "type": "number",
+        "id": "cod_fee_casablanca",
+        "label": "Delivery fee to Casablanca (DH)",
+        "default": 20,
+        "info": "Used by the \"Acheter\" order form."
+      },
+      {
+        "type": "number",
+        "id": "cod_fee_other",
+        "label": "Delivery fee to other cities (DH)",
+        "default": 35
+      },
+      {
+        "type": "textarea",
+        "id": "cod_far_note",
+        "label": "Note for the South and the Oriental",
+        "info": "Shown in the order form. Leave empty to use the default text."
+      },
+      {
         "type": "checkbox",
         "id": "cod_show_notice",
         "label": "Show cash-on-delivery box in the cart",

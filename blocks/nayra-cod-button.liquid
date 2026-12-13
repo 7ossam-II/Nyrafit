@@ -1,0 +1,69 @@
+{%- doc -%}
+  "Acheter" button for the product page. It checks that a size is chosen, then opens the
+  cash-on-delivery order sheet (snippets/nayra-cod-form.liquid) with the product, size, quantity and price.
+{%- enddoc -%}
+
+{%- liquid
+  assign product = closest.product
+  assign form_id = 'BuyButtons-ProductForm-' | append: section.id
+  assign cod_id = 'NayraCod-' | append: block.id
+
+  assign label = block.settings.label | strip
+  if label == blank
+    assign label = 'content.nayra.cod.buy' | t
+  endif
+-%}
+
+{%- if product != blank and product.gift_card? == false -%}
+  <div class="nayra nayra-codbuy" data-cod-buy data-form="{{ form_id }}" data-dialog="{{ cod_id }}-dialog" {{ block.shopify_attributes }}>
+    <button class="nayra-btn nayra-btn--blush nayra-codbuy__btn" type="button" data-cod-buy-button{% unless product.available %} disabled{% endunless %}>
+      {%- if product.available -%}{{ label }}{%- else -%}{{ 'content.nayra.sold_out' | t }}{%- endif -%}
+    </button>
+    {%- if block.settings.show_note -%}
+      <p class="nayra-codbuy__note">{{ 'content.nayra.cod.buy_note' | t }}</p>
+    {%- endif -%}
+    <script type="application/json" data-cod-product>
+      {
+        "title": {{ product.title | json }},
+        "url": {{ shop.url | append: product.url | json }},
+        "options": {{ product.options | json }},
+        "variants": [
+          {%- for variant in product.variants -%}
+            {"id": {{ variant.id }}, "title": {{ variant.title | json }}, "options": {{ variant.options | json }}, "price": {{ variant.price }}, "available": {{ variant.available | json }}}{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+    {% render 'nayra-cod-form', form_id: cod_id %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Buy (cash on delivery)",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Opens the order form: name, phone, city, full address and remark. Orders arrive at the store contact email (Settings > General). Delivery fees are in Theme settings > WhatsApp & cash on delivery."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button text",
+      "info": "Leave empty for \"Acheter\"."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_note",
+      "label": "Show \"Paiement à la livraison\" under the button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buy (cash on delivery)"
+    }
+  ]
+}
+{% endschema %}

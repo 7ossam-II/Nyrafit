@@ -43,7 +43,7 @@
   class="nayra-ticket"
   data-ticket
   data-count-label="{{ 'content.nayra.look_count' | t: current: '[current]', total: '[total]' }}"
-  data-add-label="{{ 'content.nayra.add_to_cart' | t }}"
+  data-add-label="{{ 'content.nayra.cod.buy' | t }}"
   data-sold-out-label="{{ 'content.nayra.sold_out' | t }}"
   data-whatsapp-base="{{ whatsapp_base }}"
   data-whatsapp-message="{{ 'content.nayra.whatsapp_order' | t | escape }}"
@@ -101,7 +101,7 @@
       <input type="hidden" name="quantity" value="1">
       <input type="hidden" name="properties[{{ 'content.nayra.size' | t | escape }}]" value="" data-ticket-size-prop disabled>
       <button class="nayra-btn nayra-btn--blush" type="submit" data-ticket-add{% unless variant.available %} disabled{% endunless %}>
-        {%- if variant.available -%}{{ 'content.nayra.add_to_cart' | t }}{%- else -%}{{ 'content.nayra.sold_out' | t }}{%- endif -%}
+        {%- if variant.available -%}{{ 'content.nayra.cod.buy' | t }}{%- else -%}{{ 'content.nayra.sold_out' | t }}{%- endif -%}
       </button>
     </form>
   {%- else -%}

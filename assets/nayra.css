@@ -1982,3 +1982,226 @@ nayra-satin.is-live .nayra-satin__canvas {
     transition: none;
   }
 }
+
+/* Product page "Acheter" and the cash-on-delivery order sheet (snippets/nayra-cod-form.liquid) */
+
+.nayra-codbuy {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.nayra-codbuy__btn {
+  width: 100%;
+}
+
+.nayra-codbuy__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--nayra-soft);
+  text-align: center;
+}
+
+.nayra-cod {
+  width: 100%;
+  max-width: 34rem;
+  max-height: 94dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--nayra-line);
+  border-bottom: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--nayra-raised);
+  color: var(--nayra-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.nayra-cod::backdrop {
+  background: rgb(0 0 0 / 0.62);
+}
+
+.nayra-cod[open] {
+  animation: nayra-cod-in 420ms var(--nayra-out);
+}
+
+@keyframes nayra-cod-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 750px) {
+  .nayra-cod {
+    margin: auto;
+    border-bottom: 1px solid var(--nayra-line);
+    border-radius: 1rem;
+  }
+}
+
+.nayra-cod__form {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem var(--nayra-gutter) 0;
+}
+
+.nayra-cod__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.nayra-cod__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+  line-height: 1.1;
+}
+
+.nayra-cod__close {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.nayra-cod__close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.nayra-cod__summary {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--nayra-line);
+  border-radius: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.nayra-cod__summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.nayra-cod__summary > div[hidden] {
+  display: none;
+}
+
+.nayra-cod__summary dt {
+  color: var(--nayra-soft);
+}
+
+.nayra-cod__summary dd {
+  margin: 0;
+  text-align: end;
+}
+
+.nayra-cod__total {
+  margin-top: 0.375rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--nayra-line);
+  font-weight: 600;
+}
+
+.nayra-cod__total dt {
+  color: var(--nayra-ink);
+}
+
+.nayra-cod__fields {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.nayra-cod__field {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+
+.nayra-cod__field input,
+.nayra-cod__field select,
+.nayra-cod__field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--nayra-silver) 55%, transparent);
+  border-radius: 0.75rem;
+  background: var(--nayra-ground);
+  color: var(--nayra-ink);
+  font: 400 1rem/1.4 var(--nayra-text);
+}
+
+.nayra-cod__field textarea {
+  resize: vertical;
+}
+
+.nayra-cod__field input:focus-visible,
+.nayra-cod__field select:focus-visible,
+.nayra-cod__field textarea:focus-visible {
+  outline: 2px solid var(--nayra-blush);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.nayra-cod__field input:user-invalid,
+.nayra-cod__field select:user-invalid,
+.nayra-cod__field textarea:user-invalid {
+  border-color: var(--nayra-rose);
+}
+
+.nayra-cod__notes {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--nayra-soft);
+}
+
+.nayra-cod__notes p,
+.nayra-cod__done p,
+.nayra-cod__error {
+  margin: 0;
+}
+
+.nayra-cod__pay {
+  color: var(--nayra-ink);
+}
+
+.nayra-cod__error {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--nayra-rose);
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.nayra-cod__foot {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(var(--nayra-gutter) * -1);
+  padding: 0.875rem var(--nayra-gutter) calc(0.875rem + env(safe-area-inset-bottom));
+  background: var(--nayra-raised);
+  border-top: 1px solid var(--nayra-line);
+}
+
+.nayra-cod__submit {
+  width: 100%;
+}
+
+.nayra-cod__done {
+  display: grid;
+  gap: 0.875rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.nayra-cod__done .nayra-btn {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nayra-cod[open] {
+    animation: none;
+  }
+}

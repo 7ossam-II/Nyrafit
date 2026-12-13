@@ -1,0 +1,151 @@
+{% doc %}
+  Cash-on-delivery order sheet: order summary, delivery zone with its fee, and the customer's name, phone,
+  city, full address and a remark. It is sent through Shopify's contact form, so each order reaches the shop's
+  email; after sending, the sheet thanks the customer and offers to confirm on WhatsApp.
+  Open it from script with the order details (see "Cash-on-delivery order sheet" in assets/nayra.js).
+
+  @param {string} form_id - Unique id for this form on the page
+
+  @example
+  {% render 'nayra-cod-form', form_id: 'NayraCod-main' %}
+{% enddoc %}
+
+{%- liquid
+  assign fee_casablanca = settings.cod_fee_casablanca | default: 20
+  assign fee_other = settings.cod_fee_other | default: 35
+  assign fee_casablanca_cents = fee_casablanca | times: 100
+  assign fee_other_cents = fee_other | times: 100
+
+  assign far_note = settings.cod_far_note
+  if far_note == blank
+    assign far_note = 'content.nayra.cod.fees_far' | t
+  endif
+  assign fee_casablanca_label = fee_casablanca_cents | money_without_trailing_zeros | strip_html
+  assign fee_other_label = fee_other_cents | money_without_trailing_zeros | strip_html
+  assign fees_text = 'content.nayra.cod.fees' | t | replace: '[casablanca]', fee_casablanca_label | replace: '[other]', fee_other_label
+
+  capture whatsapp_base
+    render 'whatsapp-url'
+  endcapture
+-%}
+
+<dialog
+  class="nayra nayra-cod"
+  id="{{ form_id }}-dialog"
+  aria-labelledby="{{ form_id }}-title"
+  data-cod
+  data-money-format="{{ shop.money_format | strip_html | escape }}"
+  data-fee-casablanca="{{ fee_casablanca_cents }}"
+  data-fee-other="{{ fee_other_cents }}"
+  data-to-confirm="{{ 'content.nayra.cod.to_confirm' | t | escape }}"
+  data-whatsapp-base="{{ whatsapp_base | strip }}"
+  data-whatsapp-message="{{ 'content.nayra.cod.whatsapp_message' | t | escape }}"
+>
+  {%- form 'contact', id: form_id, class: 'nayra-cod__form', data-cod-form: '' -%}
+    {%- liquid
+      assign form_matches = false
+      if form.id == form_id or form.id == blank
+        assign form_matches = true
+      endif
+      assign state = ''
+      if form.posted_successfully? and form_matches
+        assign state = 'success'
+      elsif form.errors and form_matches
+        assign state = 'error'
+      endif
+    -%}
+    <input type="hidden" name="contact[id]" value="{{ form_id }}">
+    <input type="hidden" name="contact[email]" value="{{ shop.email }}">
+    <input type="hidden" name="contact[Produit]" data-cod-in="title">
+    <input type="hidden" name="contact[Taille]" data-cod-in="size">
+    <input type="hidden" name="contact[Quantité]" data-cod-in="quantity">
+    <input type="hidden" name="contact[Prix]" data-cod-in="price">
+    <input type="hidden" name="contact[Frais de livraison]" data-cod-in="delivery">
+    <input type="hidden" name="contact[Total]" data-cod-in="total">
+    <input type="hidden" name="contact[Lien]" data-cod-in="url">
+
+    <header class="nayra-cod__head">
+      <h2 class="nayra-display nayra-cod__title" id="{{ form_id }}-title">
+        {%- if state == 'success' -%}
+          {{- 'content.nayra.cod.success_title' | t -}}
+        {%- else -%}
+          {{- 'content.nayra.cod.title' | t -}}
+        {%- endif -%}
+      </h2>
+      <button class="nayra-ring nayra-cod__close" type="button" data-cod-close aria-label="{{ 'content.nayra.cod.close' | t }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    {%- if state == 'success' -%}
+      <div class="nayra-cod__done" data-cod-state="success">
+        <p>{{ 'content.nayra.cod.success_text' | t }}</p>
+        {%- if whatsapp_base != blank -%}
+          <a class="nayra-btn nayra-btn--blush" href="{{ whatsapp_base | strip }}" target="_blank" rel="noopener" data-cod-whatsapp>
+            {{- 'icon-whatsapp.svg' | inline_asset_content -}}
+            {{ 'content.nayra.cod.success_whatsapp' | t }}
+          </a>
+        {%- endif -%}
+        <button class="nayra-btn nayra-btn--ghost" type="button" data-cod-close>{{ 'content.nayra.cod.continue' | t }}</button>
+      </div>
+    {%- else -%}
+      {%- if state == 'error' -%}
+        <p class="nayra-cod__error" role="alert" data-cod-state="error">
+          {{ 'content.nayra.cod.error' | t }}
+          {% if form.errors.messages %}{{ form.errors | default_errors }}{% endif %}
+        </p>
+      {%- endif -%}
+
+      <dl class="nayra-cod__summary" aria-live="polite">
+        <div><dt>{{ 'content.nayra.cod.product' | t }}</dt><dd data-cod-out="title"></dd></div>
+        <div data-cod-size-row><dt>{{ 'content.nayra.size' | t }}</dt><dd data-cod-out="size"></dd></div>
+        <div><dt>{{ 'content.nayra.cod.quantity' | t }}</dt><dd class="nayra-num" data-cod-out="quantity"></dd></div>
+        <div><dt>{{ 'content.nayra.cod.price' | t }}</dt><dd class="nayra-num" data-cod-out="price"></dd></div>
+        <div><dt>{{ 'content.nayra.cod.delivery' | t }}</dt><dd class="nayra-num" data-cod-out="delivery">{{ 'content.nayra.cod.choose_zone' | t }}</dd></div>
+        <div class="nayra-cod__total"><dt>{{ 'content.nayra.total' | t }}</dt><dd class="nayra-num" data-cod-out="total"></dd></div>
+      </dl>
+
+      <div class="nayra-cod__fields">
+        <label class="nayra-cod__field">
+          <span>{{ 'content.nayra.cod.name' | t }}</span>
+          <input type="text" name="contact[Nom complet]" autocomplete="name" required>
+        </label>
+        <label class="nayra-cod__field">
+          <span>{{ 'content.nayra.cod.phone' | t }}</span>
+          <input type="tel" name="contact[Téléphone]" autocomplete="tel" inputmode="tel" pattern="[0-9+ .\-]{9,18}" placeholder="06 12 34 56 78" required>
+        </label>
+        <label class="nayra-cod__field">
+          <span>{{ 'content.nayra.cod.zone' | t }}</span>
+          <select name="contact[Zone de livraison]" required data-cod-zone>
+            <option value="" selected disabled>{{ 'content.nayra.cod.zone_placeholder' | t }}</option>
+            <option value="{{ 'content.nayra.cod.zone_casablanca' | t | escape }}" data-zone="casablanca">{{ 'content.nayra.cod.zone_casablanca' | t }} · {{ fee_casablanca_label }}</option>
+            <option value="{{ 'content.nayra.cod.zone_other' | t | escape }}" data-zone="other">{{ 'content.nayra.cod.zone_other' | t }} · {{ fee_other_label }}</option>
+            <option value="{{ 'content.nayra.cod.zone_far' | t | escape }}" data-zone="far">{{ 'content.nayra.cod.zone_far' | t }} · {{ 'content.nayra.cod.to_confirm' | t }}</option>
+          </select>
+        </label>
+        <label class="nayra-cod__field">
+          <span>{{ 'content.nayra.cod.city' | t }}</span>
+          <input type="text" name="contact[Ville]" autocomplete="address-level2" required data-cod-city>
+        </label>
+        <label class="nayra-cod__field">
+          <span>{{ 'content.nayra.cod.address' | t }}</span>
+          <textarea name="contact[Adresse]" rows="2" autocomplete="street-address" placeholder="{{ 'content.nayra.cod.address_hint' | t | escape }}" required></textarea>
+        </label>
+        <label class="nayra-cod__field">
+          <span>{{ 'content.nayra.cod.remark' | t }}</span>
+          <textarea name="contact[Remarque]" rows="2" placeholder="{{ 'content.nayra.cod.remark_hint' | t | escape }}"></textarea>
+        </label>
+      </div>
+
+      <div class="nayra-cod__notes">
+        <p>{{ fees_text }}</p>
+        <p>{{ far_note }}</p>
+        <p class="nayra-cod__pay">{{ 'content.nayra.cod.payment' | t }}</p>
+      </div>
+
+      <div class="nayra-cod__foot">
+        <button class="nayra-btn nayra-btn--blush nayra-cod__submit" type="submit" data-cod-submit>{{ 'content.nayra.cod.submit' | t }}</button>
+      </div>
+    {%- endif -%}
+  {%- endform -%}
+</dialog>

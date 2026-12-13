@@ -659,13 +659,22 @@
         if (!outfit.placeholder && Array.isArray(outfit.variants) && outfit.variants.length > 0) this.applyVariant(outfit);
       }
 
+      /** "Acheter": a size first (for products without a size option), then the cash-on-delivery order sheet. */
       onTicketSubmit(event) {
         const outfit = this.outfits[this.active] || {};
-        if (!outfit.fallback || this.size) return;
+        const dialog = document.getElementById(this.dataset.codDialog || '');
+        if (outfit.fallback && !this.size) {
+          event.preventDefault();
+          const needSize = this.ticket.querySelector('[data-ticket-need-size]');
+          if (needSize) needSize.hidden = false;
+          this.sizes?.querySelector('[data-size]')?.focus();
+          return;
+        }
+        if (!dialog || outfit.placeholder || !Array.isArray(outfit.variants)) return;
         event.preventDefault();
-        const needSize = this.ticket.querySelector('[data-ticket-need-size]');
-        if (needSize) needSize.hidden = false;
-        this.sizes?.querySelector('[data-size]')?.focus();
+        const variant = this.variantFor(outfit);
+        if (!variant.available) return;
+        window.nayraOpenCodOrder?.(dialog, { title: outfit.title, size: (outfit.sizes || []).length ? this.size : '', quantity: 1, priceCents: variant.cents, url: outfit.url, variantId: variant.id });
       }
 
       selectedVariant(outfit) {
@@ -774,6 +783,14 @@
     return id ? document.querySelectorAll(`[data-nayra-size][data-form="${CSS.escape(id)}"]`) : [];
   };
 
+  const flagMissingSize = (picker) => {
+    picker.classList.add('is-missing');
+    const error = picker.querySelector('[data-nayra-size-error]');
+    if (error) error.hidden = false;
+    picker.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    picker.querySelector('input')?.focus({ preventScroll: true });
+  };
+
   window.addEventListener(
     'submit',
     (event) => {
@@ -783,11 +800,7 @@
         if (picker.querySelector('input:checked')) continue;
         event.preventDefault();
         event.stopImmediatePropagation();
-        picker.classList.add('is-missing');
-        const error = picker.querySelector('[data-nayra-size-error]');
-        if (error) error.hidden = false;
-        picker.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-        picker.querySelector('input')?.focus({ preventScroll: true });
+        flagMissingSize(picker);
         return;
       }
     },
@@ -800,6 +813,177 @@
     picker.classList.remove('is-missing');
     const error = picker.querySelector('[data-nayra-size-error]');
     if (error) error.hidden = true;
+  });
+
+  /* Cash-on-delivery order sheet (snippets/nayra-cod-form.liquid): filled from the product page "Acheter" button or the outfit ticket */
+
+  const formatMoney = (cents, format) => {
+    const group = (value, decimals, thousands, decimal) => {
+      const [whole, fraction] = (value / 100).toFixed(decimals).split('.');
+      return whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands) + (fraction ? decimal + fraction : '');
+    };
+    const formats = {
+      amount: () => group(cents, 2, ',', '.'),
+      amount_no_decimals: () => group(cents, 0, ',', '.'),
+      amount_with_comma_separator: () => group(cents, 2, '.', ','),
+      amount_no_decimals_with_comma_separator: () => group(cents, 0, '.', ','),
+      amount_with_apostrophe_separator: () => group(cents, 2, "'", '.'),
+      amount_with_space_separator: () => group(cents, 2, ' ', ','),
+    };
+    return (format || '{{amount}} DH').replace(/\{\{\s*(\w+)\s*\}\}/, (match, key) => (formats[key] || formats.amount)());
+  };
+
+  const codSummaryKey = 'nayra-cod-last';
+
+  const codUpdate = (dialog) => {
+    const order = dialog.nayraOrder;
+    if (!order) return;
+    const format = dialog.dataset.moneyFormat;
+    const zone = dialog.querySelector('[data-cod-zone]')?.selectedOptions[0]?.dataset.zone;
+    const subtotal = order.priceCents * order.quantity;
+    const fee = zone === 'casablanca' ? Number(dialog.dataset.feeCasablanca) : zone === 'other' ? Number(dialog.dataset.feeOther) : null;
+    const toConfirm = dialog.dataset.toConfirm || '';
+
+    const values = {
+      title: order.title,
+      size: order.size || '',
+      quantity: String(order.quantity),
+      price: formatMoney(subtotal, format),
+      delivery: zone === 'far' ? toConfirm : fee == null ? '' : formatMoney(fee, format),
+      total: fee == null ? `${formatMoney(subtotal, format)}${zone === 'far' ? ` + ${toConfirm}` : ''}` : formatMoney(subtotal + fee, format),
+      url: order.url || '',
+    };
+    dialog.querySelectorAll('[data-cod-out]').forEach((element) => {
+      const key = element.dataset.codOut;
+      if (key === 'delivery' && !zone) return;
+      element.textContent = values[key];
+    });
+    dialog.querySelectorAll('[data-cod-in]').forEach((input) => {
+      input.value = values[input.dataset.codIn] ?? '';
+    });
+    const sizeRow = dialog.querySelector('[data-cod-size-row]');
+    if (sizeRow) sizeRow.hidden = !order.size;
+    return values;
+  };
+
+  const openCodOrder = (dialog, order) => {
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    dialog.nayraOrder = order;
+    if (!dialog.querySelector('[data-cod-form] [data-cod-submit]')) {
+      // The sheet still shows the last thank-you message: reload it without the posted flag to start a fresh order.
+      const url = new URL(window.location.href);
+      url.searchParams.delete('contact_posted');
+      url.hash = '';
+      window.location.assign(url);
+      return;
+    }
+    codUpdate(dialog);
+    dialog.showModal();
+    dialog.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+  };
+  window.nayraOpenCodOrder = openCodOrder;
+
+  document.addEventListener('change', (event) => {
+    const zone = event.target.closest('[data-cod-zone]');
+    if (!zone) return;
+    const dialog = zone.closest('[data-cod]');
+    const city = dialog.querySelector('[data-cod-city]');
+    const choice = zone.selectedOptions[0]?.dataset.zone;
+    if (city && choice === 'casablanca' && !city.value) city.value = 'Casablanca';
+    if (city && choice !== 'casablanca' && city.value === 'Casablanca') city.value = '';
+    codUpdate(dialog);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-cod-close]')) {
+      event.target.closest('[data-cod]')?.close();
+      return;
+    }
+    // A tap on the dimmed backdrop (the dialog itself, outside its content) closes the sheet.
+    if (event.target instanceof HTMLDialogElement && event.target.matches('[data-cod]')) {
+      const box = event.target.getBoundingClientRect();
+      const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+      if (!inside) event.target.close();
+    }
+  });
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target.closest?.('[data-cod-form]');
+    if (!form) return;
+    const dialog = form.closest('[data-cod]');
+    const values = codUpdate(dialog);
+    if (!values) {
+      event.preventDefault();
+      return;
+    }
+    const field = (name) => form.querySelector(`[name="contact[${name}]"]`)?.value.trim() || '';
+    const lines = [
+      `${values.title}${values.size ? ` · ${values.size}` : ''} × ${values.quantity}`,
+      `${values.total}`,
+      field('Nom complet'),
+      field('Téléphone'),
+      `${field('Ville')} · ${field('Adresse')}`,
+      field('Remarque'),
+    ].filter(Boolean);
+    try {
+      sessionStorage.setItem(codSummaryKey, lines.join('\n'));
+    } catch (error) {}
+    const submit = form.querySelector('[data-cod-submit]');
+    if (submit) setTimeout(() => (submit.disabled = true), 0);
+  });
+
+  // After sending (or on an error), Shopify reloads the page: reopen the sheet on its thank-you or error state.
+  ready(() => {
+    document.querySelectorAll('[data-cod]').forEach((dialog) => {
+      const state = dialog.querySelector('[data-cod-state]')?.dataset.codState;
+      if (!state) return;
+      if (state === 'success') {
+        const link = dialog.querySelector('[data-cod-whatsapp]');
+        let summary = '';
+        try {
+          summary = sessionStorage.getItem(codSummaryKey) || '';
+          sessionStorage.removeItem(codSummaryKey);
+        } catch (error) {}
+        const base = dialog.dataset.whatsappBase;
+        if (link && base) {
+          const message = (dialog.dataset.whatsappMessage || '').replace('[summary]', () => summary).trim();
+          link.href = message ? `${base}?text=${encodeURIComponent(message)}` : base;
+        }
+      }
+      if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+    });
+  });
+
+  // Product page "Acheter": size first, then the order sheet with the chosen variant.
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-cod-buy-button]');
+    if (!button) return;
+    const root = button.closest('[data-cod-buy]');
+    const form = document.getElementById(root.dataset.form);
+    const dialog = document.getElementById(root.dataset.dialog);
+    let product = {};
+    try {
+      product = JSON.parse(root.querySelector('[data-cod-product]')?.textContent || '{}');
+    } catch (error) {}
+    if (!form || !dialog || !Array.isArray(product.variants)) return;
+
+    const picker = sizePickersFor(form)[0];
+    const pickedSize = picker?.querySelector('input:checked')?.value;
+    if (picker && !pickedSize) {
+      flagMissingSize(picker);
+      return;
+    }
+
+    const variantId = Number(form.querySelector('input[name="id"]')?.value);
+    const variant = product.variants.find((item) => item.id === variantId) || product.variants[0];
+    if (!variant || !variant.available) return;
+
+    const sizeNames = ['taille', 'tailles', 'size', 'sizes', 'pointure'];
+    const sizeIndex = (product.options || []).findIndex((name) => sizeNames.includes(String(name).toLowerCase().trim()));
+    const size = pickedSize || (sizeIndex >= 0 ? variant.options[sizeIndex] : variant.title !== 'Default Title' ? variant.title : '');
+    const quantity = Math.max(1, Number(form.querySelector('input[name="quantity"]')?.value) || 1);
+
+    openCodOrder(dialog, { title: product.title, size, quantity, priceCents: variant.price, url: product.url, variantId: variant.id });
   });
 
   // Uses Horizon's product transition (Theme settings > Animations): the tapped card's photo becomes the product page photo.
