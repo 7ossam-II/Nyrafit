@@ -252,8 +252,10 @@
   </div>
 </div>
 
-{% render 'cart-cod-notice' %}
+{%- comment -%} Nayra: cash-on-delivery order form instead of Shopify's checkout (snippets/nayra-cart-order.liquid). {%- endcomment -%}
+{% render 'nayra-cart-order', section_id: section_id %}
 
+{%- unless settings.cod_cart_form -%}
 <div class="cart__ctas">
   <button
     type="submit"
@@ -281,6 +283,7 @@
     </div>
   {% endif %}
 </div>
+{%- endunless -%}
 
 {% stylesheet %}
   .cart-actions {

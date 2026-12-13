@@ -125,9 +125,11 @@
   "content": {
     "nayra": {
       "cod": {
+        "subtotal": "Sous-total",
+        "to_pay": "Total à payer à la livraison",
         "buy": "Acheter",
         "buy_note": "Paiement à la livraison",
-        "title": "Finalise ta commande",
+        "title": "Tes informations de livraison",
         "close": "Fermer",
         "product": "Article",
         "quantity": "Quantité",

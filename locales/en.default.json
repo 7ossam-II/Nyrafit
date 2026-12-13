@@ -165,9 +165,11 @@
   "content": {
     "nayra": {
       "cod": {
+        "subtotal": "Subtotal",
+        "to_pay": "Total to pay on delivery",
         "buy": "Buy now",
         "buy_note": "Cash on delivery",
-        "title": "Complete your order",
+        "title": "Your delivery details",
         "close": "Close",
         "product": "Item",
         "quantity": "Quantity",

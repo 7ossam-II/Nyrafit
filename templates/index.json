@@ -74,7 +74,7 @@
     "nayra_favorites": {
       "type": "nayra-product-grid",
       "settings": {
-        "heading": "NEW MODELS",
+        "heading": "Nouveautés",
         "text": "Les dernières pièces de la drop.",
         "collection": "",
         "products_to_show": 4,

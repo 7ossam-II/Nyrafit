@@ -247,13 +247,6 @@
                 "label": "Taille",
                 "sizes": "S, M, L, XL"
               }
-            },
-            "nayra_cod": {
-              "type": "nayra-cod-button",
-              "settings": {
-                "label": "",
-                "show_note": true
-              }
             }
           },
           "block_order": [
@@ -261,7 +254,6 @@
             "divider_VJhene",
             "variant_picker_R3rGDr",
             "nayra_size",
-            "nayra_cod",
             "buy_buttons_eYQEYi",
             "text_aEtTtq"
           ]

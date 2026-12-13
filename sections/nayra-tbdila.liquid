@@ -6,7 +6,6 @@
   assign limit = section.settings.products_to_show
   assign size_name = section.settings.size_option | downcase | strip
   assign fallback_sizes = section.settings.fallback_sizes
-  assign cod_form_id = 'NayraCod-' | append: section.id
 
   assign has_products = false
   if source != blank and source.products_count > 0
@@ -27,7 +26,7 @@
   endif
 -%}
 
-<nayra-tbdila class="nayra nayra-stage nayra-tbdila" data-cod-dialog="{{ cod_form_id }}-dialog">
+<nayra-tbdila class="nayra nayra-stage nayra-tbdila">
   <div class="nayra-wrap nayra-head nayra-tbdila__head">
     <div class="nayra-head__copy">
       <h2 class="nayra-display nayra-section-title">{{ section.settings.heading }}</h2>
@@ -56,7 +55,6 @@
       <button class="nayra-ring nayra-steer__btn" type="button" data-next aria-label="{{ 'content.nayra.next' | t }}">{% render 'nayra-icon', icon: 'next' %}</button>
     </div>
 
-    {% render 'nayra-cod-form', form_id: cod_form_id %}
     {% render 'nayra-ticket', product: first_product, size_name: size_name, fallback_sizes: fallback_sizes, total: total, whatsapp_base: whatsapp_base %}
   </div>
 </nayra-tbdila>

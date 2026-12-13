@@ -1720,11 +1720,18 @@
         "content": "Cash on delivery"
       },
       {
+        "type": "checkbox",
+        "id": "cod_cart_form",
+        "label": "Order form in the cart",
+        "default": true,
+        "info": "Replaces Shopify's checkout button with the cash-on-delivery form (name, phone, delivery zone, city, address, remark) and an \"Acheter\" button. Orders arrive at the store contact email (Settings > General)."
+      },
+      {
         "type": "number",
         "id": "cod_fee_casablanca",
         "label": "Delivery fee to Casablanca (DH)",
         "default": 20,
-        "info": "Used by the \"Acheter\" order form."
+        "info": "Used by the order form in the cart."
       },
       {
         "type": "number",
@@ -1743,38 +1750,6 @@
         "id": "cod_far_note",
         "label": "Extra delivery note",
         "info": "Optional. Shown under the delivery fees in the order form."
-      },
-      {
-        "type": "checkbox",
-        "id": "cod_show_notice",
-        "label": "Show cash-on-delivery box in the cart",
-        "default": true,
-        "info": "Placeholder above the checkout button for the future cash-on-delivery order form."
-      },
-      {
-        "type": "text",
-        "id": "cod_heading",
-        "label": "Heading",
-        "info": "Leave empty to use the default text in the shop's language."
-      },
-      {
-        "type": "textarea",
-        "id": "cod_text",
-        "label": "Text",
-        "info": "Leave empty to use the default text in the shop's language."
-      },
-      {
-        "type": "checkbox",
-        "id": "cod_show_whatsapp_order",
-        "label": "Show \"Order on WhatsApp\" button",
-        "default": true,
-        "info": "Sends the cart contents and total to your WhatsApp number."
-      },
-      {
-        "type": "text",
-        "id": "cod_whatsapp_label",
-        "label": "Button text",
-        "info": "Leave empty to use the default text in the shop's language."
       }
     ]
   },

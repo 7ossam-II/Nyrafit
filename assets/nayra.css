@@ -1983,22 +1983,22 @@ nayra-satin.is-live .nayra-satin__canvas {
   }
 }
 
-/* Product page "Acheter" and the cash-on-delivery order sheet (snippets/nayra-cod-form.liquid) */
+/* Cart order form (snippets/nayra-cart-order.liquid) and its thank-you message */
 
-.nayra-codbuy {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.nayra-codbuy__btn {
+.nayra-order {
   width: 100%;
 }
 
-.nayra-codbuy__note {
+.nayra-order__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.nayra-order__title {
   margin: 0;
-  font-size: 0.8125rem;
-  color: var(--nayra-soft);
-  text-align: center;
+  font: 500 0.8125rem/1.3 var(--nayra-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .nayra-cod {
@@ -2177,14 +2177,6 @@ nayra-satin.is-live .nayra-satin__canvas {
   font-size: 0.875rem;
 }
 
-.nayra-cod__foot {
-  position: sticky;
-  bottom: 0;
-  margin: 0 calc(var(--nayra-gutter) * -1);
-  padding: 0.875rem var(--nayra-gutter) calc(0.875rem + env(safe-area-inset-bottom));
-  background: var(--nayra-raised);
-  border-top: 1px solid var(--nayra-line);
-}
 
 .nayra-cod__submit {
   width: 100%;

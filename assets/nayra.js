@@ -659,22 +659,14 @@
         if (!outfit.placeholder && Array.isArray(outfit.variants) && outfit.variants.length > 0) this.applyVariant(outfit);
       }
 
-      /** "Acheter": a size first (for products without a size option), then the cash-on-delivery order sheet. */
+      /** Products without a size option: no size, no add to cart. */
       onTicketSubmit(event) {
         const outfit = this.outfits[this.active] || {};
-        const dialog = document.getElementById(this.dataset.codDialog || '');
-        if (outfit.fallback && !this.size) {
-          event.preventDefault();
-          const needSize = this.ticket.querySelector('[data-ticket-need-size]');
-          if (needSize) needSize.hidden = false;
-          this.sizes?.querySelector('[data-size]')?.focus();
-          return;
-        }
-        if (!dialog || outfit.placeholder || !Array.isArray(outfit.variants)) return;
+        if (!outfit.fallback || this.size) return;
         event.preventDefault();
-        const variant = this.variantFor(outfit);
-        if (!variant.available) return;
-        window.nayraOpenCodOrder?.(dialog, { title: outfit.title, size: (outfit.sizes || []).length ? this.size : '', quantity: 1, priceCents: variant.cents, url: outfit.url, variantId: variant.id });
+        const needSize = this.ticket.querySelector('[data-ticket-need-size]');
+        if (needSize) needSize.hidden = false;
+        this.sizes?.querySelector('[data-size]')?.focus();
       }
 
       selectedVariant(outfit) {
@@ -815,7 +807,8 @@
     if (error) error.hidden = true;
   });
 
-  /* Cash-on-delivery order sheet (snippets/nayra-cod-form.liquid): filled from the product page "Acheter" button or the outfit ticket */
+  /* Cart order form (snippets/nayra-cart-order.liquid): delivery fee by zone, the cart lines refreshed at send time,
+     then a thank-you message, an empty cart and a WhatsApp confirmation */
 
   const formatMoney = (cents, format) => {
     const group = (value, decimals, thousands, decimal) => {
@@ -834,156 +827,167 @@
   };
 
   const codSummaryKey = 'nayra-cod-last';
+  const codDraftKey = 'nayra-cod-draft';
+  const draftFields = ['Nom complet', 'Téléphone', 'Zone de livraison', 'Ville', 'Adresse', 'Remarque'];
 
-  const codUpdate = (dialog) => {
-    const order = dialog.nayraOrder;
-    if (!order) return;
-    const format = dialog.dataset.moneyFormat;
-    const zone = dialog.querySelector('[data-cod-zone]')?.selectedOptions[0]?.dataset.zone;
-    const subtotal = order.priceCents * order.quantity;
-    const fees = { casablanca: dialog.dataset.feeCasablanca, other: dialog.dataset.feeOther, far: dialog.dataset.feeFar };
+  const codUpdate = (root) => {
+    const format = root.dataset.moneyFormat;
+    const subtotal = Number(root.dataset.subtotal) || 0;
+    const zone = root.querySelector('[data-cod-zone]')?.selectedOptions[0]?.dataset.zone;
+    const fees = { casablanca: root.dataset.feeCasablanca, other: root.dataset.feeOther, far: root.dataset.feeFar };
     const fee = zone && fees[zone] != null ? Number(fees[zone]) : null;
-
     const values = {
-      title: order.title,
-      size: order.size || '',
-      quantity: String(order.quantity),
-      price: formatMoney(subtotal, format),
       delivery: fee == null ? '' : formatMoney(fee, format),
       total: formatMoney(subtotal + (fee || 0), format),
-      url: order.url || '',
     };
-    dialog.querySelectorAll('[data-cod-out]').forEach((element) => {
+    root.querySelectorAll('[data-cod-out]').forEach((element) => {
       const key = element.dataset.codOut;
-      if (key === 'delivery' && !zone) return;
+      if (key === 'delivery' && fee == null) return;
       element.textContent = values[key];
     });
-    dialog.querySelectorAll('[data-cod-in]').forEach((input) => {
-      input.value = values[input.dataset.codIn] ?? '';
+    root.querySelectorAll('[data-cod-in="delivery"], [data-cod-in="total"]').forEach((input) => {
+      input.value = values[input.dataset.codIn];
     });
-    const sizeRow = dialog.querySelector('[data-cod-size-row]');
-    if (sizeRow) sizeRow.hidden = !order.size;
     return values;
   };
 
-  const openCodOrder = (dialog, order) => {
-    if (!dialog || typeof dialog.showModal !== 'function') return;
-    dialog.nayraOrder = order;
-    if (!dialog.querySelector('[data-cod-form] [data-cod-submit]')) {
-      // The sheet still shows the last thank-you message: reload it without the posted flag to start a fresh order.
-      const url = new URL(window.location.href);
-      url.searchParams.delete('contact_posted');
-      url.hash = '';
-      window.location.assign(url);
-      return;
-    }
-    codUpdate(dialog);
-    dialog.showModal();
-    dialog.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+  // The cart re-draws itself when a quantity changes; keep what the customer already typed.
+  const saveDraft = (form) => {
+    const draft = {};
+    draftFields.forEach((name) => {
+      const field = form.querySelector(`[name="contact[${name}]"]`);
+      if (field) draft[name] = field.value;
+    });
+    try {
+      sessionStorage.setItem(codDraftKey, JSON.stringify(draft));
+    } catch (error) {}
   };
-  window.nayraOpenCodOrder = openCodOrder;
+
+  const restoreDraft = (root) => {
+    if (root.dataset.codRestored) return;
+    root.dataset.codRestored = 'true';
+    let draft = null;
+    try {
+      draft = JSON.parse(sessionStorage.getItem(codDraftKey) || 'null');
+    } catch (error) {}
+    if (draft) {
+      Object.entries(draft).forEach(([name, value]) => {
+        const field = root.querySelector(`[name="contact[${name}]"]`);
+        if (field && value && !field.value) field.value = value;
+      });
+    }
+    codUpdate(root);
+  };
+
+  const watchOrderForms = () => document.querySelectorAll('.nayra-order[data-cod]').forEach(restoreDraft);
+  ready(watchOrderForms);
+  new MutationObserver(watchOrderForms).observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener('input', (event) => {
+    const form = event.target.closest?.('[data-cod-form]');
+    if (form) saveDraft(form);
+  });
 
   document.addEventListener('change', (event) => {
     const zone = event.target.closest('[data-cod-zone]');
     if (!zone) return;
-    const dialog = zone.closest('[data-cod]');
-    const city = dialog.querySelector('[data-cod-city]');
+    const root = zone.closest('[data-cod]');
+    const city = root.querySelector('[data-cod-city]');
     const choice = zone.selectedOptions[0]?.dataset.zone;
     if (city && choice === 'casablanca' && !city.value) city.value = 'Casablanca';
     if (city && choice !== 'casablanca' && city.value === 'Casablanca') city.value = '';
-    codUpdate(dialog);
+    codUpdate(root);
+    saveDraft(zone.form);
   });
 
-  document.addEventListener('click', (event) => {
-    if (event.target.closest('[data-cod-close]')) {
-      event.target.closest('[data-cod]')?.close();
-      return;
-    }
-    // A tap on the dimmed backdrop (the dialog itself, outside its content) closes the sheet.
-    if (event.target instanceof HTMLDialogElement && event.target.matches('[data-cod]')) {
-      const box = event.target.getBoundingClientRect();
-      const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-      if (!inside) event.target.close();
-    }
-  });
+  const lineText = (item, format) => {
+    const variant = item.variant_title && !item.product_has_only_default_variant ? ` (${item.variant_title})` : '';
+    const properties = Object.entries(item.properties || {})
+      .filter(([key, value]) => value && !key.startsWith('_'))
+      .map(([key, value]) => ` · ${key} : ${value}`)
+      .join('');
+    return `${item.quantity} × ${item.product_title}${variant}${properties} – ${formatMoney(item.final_line_price, format)}`;
+  };
 
-  document.addEventListener('submit', (event) => {
+  // "Acheter": the browser has already checked the required fields; fetch the cart as it is now, then send.
+  document.addEventListener('submit', async (event) => {
     const form = event.target.closest?.('[data-cod-form]');
-    if (!form) return;
-    const dialog = form.closest('[data-cod]');
-    const values = codUpdate(dialog);
-    if (!values) {
-      event.preventDefault();
-      return;
+    if (!form || form.dataset.codReady) return;
+    event.preventDefault();
+    const root = form.closest('[data-cod]');
+    const submit = form.querySelector('[data-cod-submit]');
+    if (submit) submit.disabled = true;
+    const format = root.dataset.moneyFormat;
+    try {
+      const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart.js`, { headers: { Accept: 'application/json' } });
+      const cart = await response.json();
+      if (cart.item_count === 0) {
+        window.location.reload();
+        return;
+      }
+      root.dataset.subtotal = String(cart.total_price);
+      form.querySelector('[data-cod-in="lines"]').value = cart.items.map((item) => lineText(item, format)).join(' | ');
+      form.querySelector('[data-cod-in="subtotal"]').value = formatMoney(cart.total_price, format);
+    } catch (error) {
+      // Offline or blocked: the lines written by the page are still in the form.
     }
+    const values = codUpdate(root);
     const field = (name) => form.querySelector(`[name="contact[${name}]"]`)?.value.trim() || '';
-    const lines = [
-      `${values.title}${values.size ? ` · ${values.size}` : ''} × ${values.quantity}`,
-      `${values.total}`,
+    const summary = [
+      form.querySelector('[data-cod-in="lines"]').value.split(' | ').join('\n'),
+      `${values.total} (${field('Zone de livraison')})`,
       field('Nom complet'),
       field('Téléphone'),
       `${field('Ville')} · ${field('Adresse')}`,
       field('Remarque'),
     ].filter(Boolean);
     try {
-      sessionStorage.setItem(codSummaryKey, lines.join('\n'));
+      sessionStorage.setItem(codSummaryKey, summary.join('\n'));
     } catch (error) {}
-    const submit = form.querySelector('[data-cod-submit]');
-    if (submit) setTimeout(() => (submit.disabled = true), 0);
+    form.dataset.codReady = 'true';
+    HTMLFormElement.prototype.submit.call(form);
   });
 
-  // After sending (or on an error), Shopify reloads the page: reopen the sheet on its thank-you or error state.
+  // Shopify reloads the page after sending: empty the cart and show the thank-you message (outside the closed cart drawer).
   ready(() => {
-    document.querySelectorAll('[data-cod]').forEach((dialog) => {
-      const state = dialog.querySelector('[data-cod-state]')?.dataset.codState;
-      if (!state) return;
-      if (state === 'success') {
-        const link = dialog.querySelector('[data-cod-whatsapp]');
-        let summary = '';
-        try {
-          summary = sessionStorage.getItem(codSummaryKey) || '';
-          sessionStorage.removeItem(codSummaryKey);
-        } catch (error) {}
-        const base = dialog.dataset.whatsappBase;
-        if (link && base) {
-          const message = (dialog.dataset.whatsappMessage || '').replace('[summary]', () => summary).trim();
-          link.href = message ? `${base}?text=${encodeURIComponent(message)}` : base;
-        }
-      }
-      if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+    const dialog = document.querySelector('dialog[data-cod-state="success"]');
+    if (!dialog) return;
+    const root = dialog.closest('[data-cod]');
+    const link = dialog.querySelector('[data-cod-whatsapp]');
+    let summary = '';
+    try {
+      summary = sessionStorage.getItem(codSummaryKey) || '';
+      sessionStorage.removeItem(codSummaryKey);
+      sessionStorage.removeItem(codDraftKey);
+    } catch (error) {}
+    const base = root?.dataset.whatsappBase;
+    if (link && base) {
+      const message = (root.dataset.whatsappMessage || '').replace('[summary]', () => summary).trim();
+      link.href = message ? `${base}?text=${encodeURIComponent(message)}` : base;
+    }
+    fetch(`${window.Shopify?.routes?.root || '/'}cart/clear.js`, { method: 'POST', headers: { Accept: 'application/json' } }).catch(() => {});
+    document.body.append(dialog);
+    dialog.showModal();
+    // Closing reloads the page without the "sent" flag, so the cart shows empty.
+    dialog.addEventListener('close', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('contact_posted');
+      url.hash = '';
+      window.location.replace(url);
     });
   });
 
-  // Product page "Acheter": size first, then the order sheet with the chosen variant.
   document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-cod-buy-button]');
-    if (!button) return;
-    const root = button.closest('[data-cod-buy]');
-    const form = document.getElementById(root.dataset.form);
-    const dialog = document.getElementById(root.dataset.dialog);
-    let product = {};
-    try {
-      product = JSON.parse(root.querySelector('[data-cod-product]')?.textContent || '{}');
-    } catch (error) {}
-    if (!form || !dialog || !Array.isArray(product.variants)) return;
-
-    const picker = sizePickersFor(form)[0];
-    const pickedSize = picker?.querySelector('input:checked')?.value;
-    if (picker && !pickedSize) {
-      flagMissingSize(picker);
+    if (event.target.closest('[data-cod-close]')) {
+      event.target.closest('dialog')?.close();
       return;
     }
-
-    const variantId = Number(form.querySelector('input[name="id"]')?.value);
-    const variant = product.variants.find((item) => item.id === variantId) || product.variants[0];
-    if (!variant || !variant.available) return;
-
-    const sizeNames = ['taille', 'tailles', 'size', 'sizes', 'pointure'];
-    const sizeIndex = (product.options || []).findIndex((name) => sizeNames.includes(String(name).toLowerCase().trim()));
-    const size = pickedSize || (sizeIndex >= 0 ? variant.options[sizeIndex] : variant.title !== 'Default Title' ? variant.title : '');
-    const quantity = Math.max(1, Number(form.querySelector('input[name="quantity"]')?.value) || 1);
-
-    openCodOrder(dialog, { title: product.title, size, quantity, priceCents: variant.price, url: product.url, variantId: variant.id });
+    // A tap on the dimmed backdrop (outside the message box) closes it too.
+    if (event.target instanceof HTMLDialogElement && event.target.matches('[data-cod-state]')) {
+      const box = event.target.getBoundingClientRect();
+      const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+      if (!inside) event.target.close();
+    }
   });
 
   // Uses Horizon's product transition (Theme settings > Animations): the tapped card's photo becomes the product page photo.
